@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 2rem; }
+    .card { max-width: 420px; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; }
+    input, button { padding: .6rem; margin: .25rem 0; width: 100%; }
+    .row { display:flex; gap:.5rem; margin-top:1rem; }
+  </style>
+  <script defer src="./app.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      await window.restoreSession();
+      const userEl = document.getElementById('user');
+      const authEl = document.getElementById('auth');
+      if (window.__user) {
+        userEl.textContent = `Logged in as ${window.__user.name} (${window.__user.email})`;
+        authEl.style.display = 'none';
+      } else {
+        userEl.textContent = 'Not logged in';
+        authEl.style.display = 'block';
+      }
+    });
+  </script>
+</head>
+<body>
+  <h1>Home</h1>
+  <div id="user">Loading...</div>
+  <div class="card" id="auth" style="display:none">
+    <div class="row">
+      <a href="./login.html">Login</a>
+      <a href="./signup.html">Sign up</a>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Chat</h3>
+    <textarea id="msg" rows="4" style="width:100%" placeholder="Say something..."></textarea>
+    <button onclick="sendChat()">Send</button>
+    <pre id="chat"></pre>
+  </div>
+  <script>
+    async function sendChat() {
+      const msg = document.getElementById('msg').value.trim();
+      if (!msg) return;
+      const res = await window.api('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg })
+      });
+      const out = await res.json();
+      document.getElementById('chat').textContent = JSON.stringify(out, null, 2);
+    }
+  </script>
+</body>
+
+</html>
+

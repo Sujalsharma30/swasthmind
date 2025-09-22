@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign Up</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 2rem; }
+    .card { max-width: 420px; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; }
+    input, button { padding: .6rem; margin: .25rem 0; width: 100%; }
+    a { display:inline-block; margin-top:.5rem }
+  </style>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <h1>Create Account</h1>
+  <div class="card">
+    <input id="name" type="text" placeholder="Full name" />
+    <input id="email" type="email" placeholder="Email" />
+    <input id="password" type="password" placeholder="Password (min 6)" />
+    <button onclick="doSignup()">Create account</button>
+    <div id="err" style="color:#b00"></div>
+    <a href="./login.html">Have an account? Login</a>
+  </div>
+  <script>
+    async function doSignup() {
+      try {
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const res = await window.api('/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Signup failed');
+        await window.restoreSession();
+        location.href = './index.html';
+      } catch (e) {
+        document.getElementById('err').textContent = e.message;
+      }
+    }
+  </script>
+</body>
+</html>
+
